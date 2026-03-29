@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>وَصْلَنِي – نظام باصات الجامعة</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="icon" href="IMG_20260316_001558_990.png" type="image/png" />
+  <link rel="shortcut icon" href="IMG_20260316_001558_990.png" type="image/png" />
+  <link rel="apple-touch-icon" href="IMG_20260316_001558_990.png" />
+  <meta name="theme-color" content="#e33444" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+ <!-- Splash -->
+<div id="splash">
+  <div class="splash-logo-container">
+    <img src="IMG_20260316_001558_990.png" class="splash-logo-only" alt="logo" />
+  </div>
+</div>
+
+  <!-- Login -->
+  <div id="login-page">
+    <div class="login-box">
+      <div class="login-title">تسجيل الدخول</div>
+      <p class="login-sub">أدخل بياناتك للمتابعة إلى لوحة الباصات</p>
+      <input id="name" placeholder="اسم الطالب" />
+      <input id="phone" placeholder="رقم الهاتف (مثلاً 09xxxxxxxx)" />
+      <button onclick="login()">دخول</button>
+      <p id="login-msg" class="login-msg"></p>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <div class="logo-card">
+          <img class="logo-image" src="IMG_20260316_001558_990.png" onerror="this.onerror=null;this.src='logo.svg'" alt="لوغو وصْلَنِي" />
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="map-wrapper">
+        <div id="map" class="map-loading">
+          <div class="map-loader">
+            <div class="spinner"></div>
+            <span>جاري تحميل الخريطة...</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="card">
+          <h3>التحكم</h3>
+          <div class="dashboard-summary">
+            <div class="summary-card">
+              <span>عدد الباصات</span>
+              <strong id="totalBuses">0</strong>
+            </div>
+            <div class="summary-card">
+              <span>عدد الطلاب</span>
+              <strong id="totalStudents">0</strong>
+            </div>
+            <div class="summary-card">
+              <span>عدد الحجوزات</span>
+              <strong id="totalBookings">0</strong>
+            </div>
+          </div>
+          <div class="control-btn-row">
+            <button onclick="locateStudent()">تحديد موقعي</button>
+            <button onclick="generateStudents()">توليد طلاب</button>
+            <button onclick="calculateRoutes()">حساب المسارات</button>
+            <button onclick="reloadRoutes()">إعادة تحميل</button>
+            <button onclick="resetSystem()">إعادة تهيئة</button>
+          </div>
+          <div id="studentCount" class="info-text"></div>
+        </div>
+
+        <div class="compact-row">
+          <div class="card compact">
+            <h3>الحجز</h3>
+            <div class="form-row">
+              <label for="busType">نوع الحجز:</label>
+              <select id="busType" class="bus-select">
+                <option value="any">أي باص</option>
+                <option value="normal">عادي</option>
+                <option value="accessible">مهيأ</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <span id="selectedBus" style="font-weight:700;color:#666;font-size:12px;">اختر نوع الحجز من القائمة أعلاه ثم اضغط حجز</span>
+            </div>
+            <div class="mini-btn-row">
+              <button onclick="book()" style="font-size:12px;">حجز مقعد</button>
+              <button onclick="bookNext()" class="secondary" style="font-size:12px;">حجز ذكي</button>
+            </div>
+          </div>
+
+          <div class="card compact">
+            <h3>الباصات</h3>
+            <ul id="busList" class="compact-list"></ul>
+          </div>
+
+          <div class="card compact">
+            <h3>الحجوزات</h3>
+            <ul id="history" class="compact-list"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>الحالة</h3>
+          <div id="status" class="status-pill">النظام جاهز</div>
+          <div id="routeInfo" class="route-info"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Confirm modal -->
+  <div id="confirmModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h3>تأكيد الحجز</h3>
+      <p id="confirmText">هل تريد تأكيد الحجز؟</p>
+      <div class="modal-actions">
+        <button onclick="confirmBooking()">تأكيد</button>
+        <button onclick="closeModal()" class="secondary">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
